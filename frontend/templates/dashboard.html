@@ -1,0 +1,157 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AI Comment Classifier</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <span>CommentGuard AI</span>
+            </div>
+            <div class="nav-links">
+                <span style="color: var(--primary); font-weight: 500;">
+                    <i class="fas fa-user"></i> Welcome, {{ username if username else "User" }}
+                </span>
+                <form method="get" action="/logout" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </form>
+            </div>
+            <button class="hamburger">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard">
+        <div class="container">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <h1><i class="fas fa-chart-line"></i> Comment Analysis Dashboard</h1>
+                <div class="stats">
+                    <span class="badge positive">
+                        <i class="fas fa-smile"></i> Positive
+                    </span>
+                    <span class="badge toxic">
+                        <i class="fas fa-exclamation-triangle"></i> Toxic
+                    </span>
+                    <span class="badge hate">
+                        <i class="fas fa-ban"></i> Hate Speech
+                    </span>
+                </div>
+            </div>
+
+            <!-- Comment Input Form -->
+            <div class="comment-form">
+                <form action="/predict" method="post" id="commentForm">
+                    <div class="form-group">
+                        <label for="comment">
+                            <i class="fas fa-pen"></i> Enter your comment:
+                        </label>
+                        <textarea 
+                            id="comment" 
+                            name="comment" 
+                            placeholder="Type or paste your comment here...">{{ comment or "" }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="analyzeBtn">
+                        <span>Analyze Comment</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Prediction Result -->
+            {% if result %}
+            <div class="result-card">
+                <h3><i class="fas fa-chart-pie"></i> Analysis Result</h3>
+                <div style="text-align: center; padding: 20px;">
+                    <span class="badge {{ result }}">
+                        <i class="fas 
+                            {% if result == 'positive' %}fa-smile
+                            {% elif result == 'toxic' %}fa-exclamation-triangle
+                            {% else %}fa-ban{% endif %}">
+                        </i>
+                        {{ result | upper }}
+                    </span>
+                    
+                    <!-- Confidence Meter (if available) -->
+                    {% if confidence %}
+                    <div style="margin-top: 20px;">
+                        <p style="color: var(--gray); margin-bottom: 10px;">Confidence Score</p>
+                        <div style="background: var(--border); height: 10px; border-radius: 10px; max-width: 300px; margin: 0 auto;">
+                            <div style="width: {{ confidence }}%; background: linear-gradient(90deg, var(--primary), var(--secondary)); height: 10px; border-radius: 10px;"></div>
+                        </div>
+                        <p style="margin-top: 10px; font-weight: 600; color: var(--primary);">{{ confidence }}%</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+<!-- Navbar section me username show -->
+<div class="nav-links">
+    <span style="color: var(--primary); font-weight: 500;">
+        <i class="fas fa-user-circle"></i> Welcome, {{ username }}!
+    </span>
+    <a href="/logout" class="btn btn-danger">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+</div>
+
+<!-- Result section me confidence show -->
+{% if result %}
+<div class="result-card">
+    <h3><i class="fas fa-chart-pie"></i> Analysis Result</h3>
+    <div style="text-align: center; padding: 20px;">
+        <span class="badge {{ 'positive' if result == 'positive' else 'toxic' if result == 'toxic' else 'hate' if result == 'hate' else 'obscene' }}">
+            <i class="fas 
+                {% if result == 'positive' %}fa-smile
+                {% elif result == 'toxic' %}fa-exclamation-triangle
+                {% elif result == 'hate' %}fa-ban
+                {% else %}fa-eye-slash{% endif %}">
+            </i>
+            {{ result | upper }}
+        </span>
+        
+        {% if confidence %}
+        <div class="confidence-meter">
+            <div class="meter-label">
+                <span>Confidence Score</span>
+                <span>{{ confidence }}%</span>
+            </div>
+            <div class="meter-bar">
+                <div class="meter-fill" style="width: {{ confidence }}%;"></div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+    <script>
+        // Mobile menu toggle
+        document.querySelector('.hamburger')?.addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('active');
+        });
+
+        // Loading state on form submit
+        document.getElementById('commentForm')?.addEventListener('submit', function(e) {
+            const btn = document.getElementById('analyzeBtn');
+            btn.innerHTML = '<span class="spinner"></span> Analyzing...';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>
